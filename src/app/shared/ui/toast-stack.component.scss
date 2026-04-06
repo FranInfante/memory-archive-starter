@@ -1,0 +1,63 @@
+:host {
+  pointer-events: none;
+}
+
+.toast-stack {
+  position: fixed;
+  inset: auto 1rem calc(1rem + env(safe-area-inset-bottom, 0px)) 1rem;
+  z-index: 1200;
+  display: grid;
+  gap: 0.75rem;
+}
+
+.toast {
+  pointer-events: auto;
+  display: grid;
+  grid-template-columns: 1fr auto;
+  gap: 0.75rem;
+  align-items: start;
+  padding: 0.95rem 1rem;
+  border-radius: 1.2rem;
+  border: 1px solid rgba(104, 86, 76, 0.1);
+  background: rgba(255, 252, 249, 0.92);
+  backdrop-filter: blur(20px);
+  box-shadow: 0 20px 50px rgba(35, 24, 20, 0.12);
+}
+
+.toast--success {
+  border-color: rgba(103, 141, 105, 0.22);
+}
+
+.toast--error {
+  border-color: rgba(178, 88, 86, 0.25);
+}
+
+.toast__copy h3 {
+  margin: 0;
+  font-size: 0.9rem;
+  font-weight: 700;
+  color: var(--text-primary);
+}
+
+.toast__copy p {
+  margin: 0.2rem 0 0;
+  font-size: 0.8rem;
+  line-height: 1.45;
+  color: var(--text-secondary);
+}
+
+.toast__dismiss {
+  border: 0;
+  background: transparent;
+  color: var(--text-secondary);
+  font-size: 1.2rem;
+  line-height: 1;
+  cursor: pointer;
+}
+
+@media (min-width: 720px) {
+  .toast-stack {
+    inset-inline: auto 1.5rem;
+    width: min(28rem, calc(100vw - 3rem));
+  }
+}

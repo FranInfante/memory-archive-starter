@@ -1,0 +1,98 @@
+<section class="viewer">
+  @if (loading()) {
+    <div class="viewer__loading">
+      <app-loading-indicator label="Abriendo archivo..." />
+    </div>
+  } @else if (memory(); as memory) {
+    <header class="viewer__top" [class.viewer__top--hidden]="!chromeVisible()">
+      <a [routerLink]="['/memories', memory.id]" [queryParams]="detailQueryParams" class="viewer__close">
+        Cerrar
+      </a>
+      <span>{{ currentIndex() + 1 }} / {{ memory.photos.length }}</span>
+    </header>
+
+    @if (memory.photos.length > 1 && chromeVisible()) {
+      <button type="button" class="viewer__nav viewer__nav--left" (click)="previous()">‹</button>
+      <button type="button" class="viewer__nav viewer__nav--right" (click)="next()">›</button>
+    }
+
+    <div
+      class="viewer__stage"
+      [class.viewer__stage--chrome]="chromeVisible()"
+      [class.viewer__stage--with-thumbs]="memory.photos.length > 1 && chromeVisible()"
+      (click)="onStageClick()"
+    >
+      <div
+        class="viewer__stage-media"
+        [class.viewer__stage-media--dragging]="dragActive()"
+        [class.viewer__stage-media--settling]="!!dragSettleAction()"
+        [class.viewer__stage-media--drag-next]="dragDirection() === 'next'"
+        [class.viewer__stage-media--drag-previous]="dragDirection() === 'previous'"
+        [class.viewer__stage-media--settle-commit]="dragSettleAction() === 'commit'"
+        [class.viewer__stage-media--settle-cancel]="dragSettleAction() === 'cancel'"
+        [style.--viewer-drag-offset.px]="dragOffsetX()"
+        (pointerdown)="onStagePointerDown($event)"
+        (pointermove)="onStagePointerMove($event)"
+        (pointerup)="onStagePointerUp($event)"
+        (pointercancel)="onStagePointerCancel($event)"
+      >
+        @for (photo of visiblePhotos(); track photo.id) {
+          <div
+            class="viewer__media"
+            [class.viewer__media--drag-current]="isDragCurrentPhoto(photo)"
+            [class.viewer__media--drag-adjacent]="isDragAdjacentPhoto(photo)"
+            [attr.aria-hidden]="isDragAdjacentPhoto(photo) ? 'true' : null"
+          >
+            @if (isVideoMimeType(photo.mimeType)) {
+              <video
+                class="viewer__video"
+                [src]="photo.signedUrl"
+                playsinline
+                autoplay
+                preload="auto"
+                [controls]="!dragPreviewPhoto() && !isDragAdjacentPhoto(photo)"
+                [muted]="!!dragPreviewPhoto() || isDragAdjacentPhoto(photo)"
+                [loop]="!!dragPreviewPhoto()"
+                (click)="isDragAdjacentPhoto(photo) ? $event.preventDefault() : $event.stopPropagation()"
+              ></video>
+            } @else {
+              <img
+                class="viewer__image"
+                [class.viewer__image--portrait]="isPortraitPhoto(photo)"
+                [src]="photo.signedUrl"
+                [alt]="memory.title"
+              />
+            }
+          </div>
+        }
+      </div>
+    </div>
+
+    @if (memory.photos.length > 1 && chromeVisible()) {
+      <div class="viewer__thumbs">
+        @for (photo of memory.photos; track photo.id; let index = $index) {
+          <button
+            type="button"
+            class="viewer__thumb"
+            [class.viewer__thumb--active]="index === currentIndex()"
+            (click)="select(index)"
+            [attr.aria-label]="'Ir al archivo ' + (index + 1)"
+          >
+            @if (isVideoMimeType(photo.mimeType) && photo.signedUrl) {
+              <video
+                class="viewer__thumb-media"
+                [src]="photo.signedUrl"
+                muted
+                playsinline
+                preload="metadata"
+              ></video>
+              <span class="viewer__thumb-badge">Video</span>
+            } @else if (photo.signedUrl) {
+              <span class="viewer__thumb-media" [style.background-image]="'url(' + photo.signedUrl + ')'"></span>
+            }
+          </button>
+        }
+      </div>
+    }
+  }
+</section>

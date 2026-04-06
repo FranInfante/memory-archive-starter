@@ -1,0 +1,82 @@
+<section class="uploader">
+  <label
+    class="uploader__dropzone"
+    [class.uploader__dropzone--active]="dragActive()"
+    [class.uploader__dropzone--disabled]="disabled()"
+    (drop)="onDrop($event)"
+    (dragover)="onDragOver($event)"
+    (dragleave)="onDragLeave()"
+  >
+    <input
+      type="file"
+      accept="image/*,video/*"
+      multiple
+      hidden
+      [disabled]="disabled() || processing()"
+      (change)="onFileInput($event)"
+    />
+
+    <div class="uploader__copy">
+      <span class="uploader__eyebrow">media</span>
+      <h3>Arrastra fotos y videos o pulsa para seleccionarlos</h3>
+      <p>
+        Las imagenes se convierten a WEBP y los videos a WEBM antes de subirlos.
+        Maximo 20 por recuerdo.
+      </p>
+    </div>
+
+    <div class="uploader__meta">
+      <strong>{{ photos().length }}/20</strong>
+      @if (processing()) {
+        <app-loading-indicator [label]="processingLabel()" [compact]="true" />
+      } @else {
+        <span>Safari iPhone friendly</span>
+      }
+    </div>
+  </label>
+
+  @if (photos().length) {
+    <div class="uploader__grid">
+      @for (photo of photos(); track photo.draftId) {
+        <article class="uploader__card">
+          <div class="uploader__preview">
+            @if (isVideoMimeType(photo.mimeType)) {
+              <video
+                class="uploader__video"
+                [src]="photo.previewUrl"
+                controls
+                playsinline
+                preload="metadata"
+              ></video>
+              <span class="uploader__type">Video</span>
+            } @else {
+              <div class="uploader__image" [style.background-image]="'url(' + photo.previewUrl + ')'"></div>
+            }
+
+            <button
+              type="button"
+              class="uploader__remove"
+              (click)="removePhoto(photo.draftId)"
+              [disabled]="disabled()"
+              [attr.aria-label]="
+                isVideoMimeType(photo.mimeType)
+                  ? 'Eliminar video del borrador'
+                  : 'Eliminar foto del borrador'
+              "
+            >
+              ×
+            </button>
+          </div>
+
+          <div class="uploader__details">
+            <strong>{{ photo.fileName }}</strong>
+            <small>
+              {{ photo.width ?? 0 }} × {{ photo.height ?? 0 }} ·
+              {{ ((photo.bytes ?? 0) / 1024 / 1024).toFixed(2) }} MB
+            </small>
+          </div>
+        </article>
+      }
+    </div>
+  }
+</section>

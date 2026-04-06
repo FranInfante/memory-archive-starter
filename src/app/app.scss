@@ -1,0 +1,79 @@
+:host {
+  display: block;
+  min-height: 100dvh;
+}
+
+.app-update {
+  position: fixed;
+  inset: 0;
+  z-index: 4000;
+  display: grid;
+  place-items: center;
+  padding: 1.5rem;
+}
+
+.app-update__backdrop {
+  position: absolute;
+  inset: 0;
+  background:
+    linear-gradient(180deg, rgba(28, 19, 16, 0.28), rgba(28, 19, 16, 0.42)),
+    rgba(255, 250, 246, 0.5);
+  backdrop-filter: blur(12px);
+}
+
+.app-update__dialog {
+  position: relative;
+  z-index: 1;
+  display: grid;
+  gap: 1rem;
+  width: min(100%, 24rem);
+  padding: 1.5rem;
+  border-radius: 1.9rem;
+  border: 1px solid rgba(110, 92, 80, 0.08);
+  background: rgba(255, 251, 247, 0.96);
+  box-shadow: 0 30px 80px rgba(36, 26, 20, 0.18);
+  text-align: center;
+}
+
+.app-update__eyebrow {
+  font-size: 0.72rem;
+  font-weight: 700;
+  letter-spacing: 0.18em;
+  text-transform: uppercase;
+  color: var(--text-tertiary);
+}
+
+.app-update__dialog h2 {
+  margin: 0;
+  font-family: var(--font-display);
+  font-size: clamp(2rem, 7vw, 2.6rem);
+  line-height: 0.95;
+  letter-spacing: -0.05em;
+  color: var(--text-primary);
+}
+
+.app-update__dialog p {
+  margin: 0;
+  line-height: 1.6;
+  color: var(--text-secondary);
+}
+
+.app-update__button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 3.2rem;
+  padding: 0 1.1rem;
+  border: 0;
+  border-radius: 999px;
+  background: linear-gradient(180deg, var(--accent-soft), var(--accent-strong));
+  color: #fff;
+  font: inherit;
+  font-weight: 700;
+  box-shadow: 0 14px 30px rgba(145, 101, 94, 0.24);
+}
+
+.app-update__button:disabled {
+  cursor: wait;
+  opacity: 0.82;
+}

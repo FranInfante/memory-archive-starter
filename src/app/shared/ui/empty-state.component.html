@@ -1,0 +1,9 @@
+<section class="empty-state">
+  <span class="empty-state__eyebrow">{{ eyebrow() }}</span>
+  <h2>{{ title() }}</h2>
+  <p>{{ description() }}</p>
+
+  @if (actionLabel() && actionLink()) {
+    <a class="empty-state__action" [routerLink]="actionLink()!">{{ actionLabel() }}</a>
+  }
+</section>

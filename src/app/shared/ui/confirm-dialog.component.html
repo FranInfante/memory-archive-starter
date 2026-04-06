@@ -1,0 +1,23 @@
+@if (open()) {
+  <div class="dialog-backdrop" (click)="cancelled.emit()" aria-hidden="true"></div>
+
+  <section class="dialog" role="dialog" aria-modal="true" [attr.aria-labelledby]="'dialog-title'">
+    <div class="dialog__handle" aria-hidden="true"></div>
+    <h2 id="dialog-title">{{ title() }}</h2>
+    <p>{{ message() }}</p>
+
+    <div class="dialog__actions">
+      <button type="button" class="dialog__button dialog__button--ghost" (click)="cancelled.emit()">
+        {{ cancelLabel() }}
+      </button>
+      <button
+        type="button"
+        class="dialog__button dialog__button--{{ tone() }}"
+        (click)="confirmed.emit()"
+        [disabled]="busy()"
+      >
+        {{ confirmLabel() }}
+      </button>
+    </div>
+  </section>
+}

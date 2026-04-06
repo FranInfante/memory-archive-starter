@@ -1,0 +1,78 @@
+.month-card {
+  position: relative;
+  display: grid;
+  min-height: 9rem;
+  padding: 1rem;
+  border: 1px solid rgba(111, 88, 77, 0.08);
+  border-radius: 1.6rem;
+  background:
+    radial-gradient(circle at top right, rgba(219, 187, 173, 0.32), transparent 48%),
+    rgba(255, 252, 249, 0.88);
+  box-shadow: 0 18px 36px rgba(34, 24, 19, 0.08);
+  overflow: hidden;
+  text-align: left;
+  isolation: isolate;
+}
+
+.month-card--selected {
+  border-color: rgba(126, 97, 88, 0.26);
+  transform: translateY(-1px);
+}
+
+.month-card__cover,
+.month-card__veil {
+  position: absolute;
+  inset: 0;
+}
+
+.month-card__cover {
+  background-position: center;
+  background-size: cover;
+  opacity: 0.26;
+}
+
+.month-card__veil {
+  background: linear-gradient(180deg, rgba(255, 251, 247, 0.18), rgba(255, 251, 247, 0.92));
+}
+
+.month-card__content {
+  position: relative;
+  z-index: 1;
+  display: grid;
+  gap: 1rem;
+}
+
+.month-card__heading strong {
+  display: block;
+  font-size: 1.05rem;
+  font-weight: 700;
+  text-transform: capitalize;
+  color: var(--text-primary);
+}
+
+.month-card__heading small {
+  display: block;
+  margin-top: 0.22rem;
+  color: var(--text-secondary);
+  font-size: 0.8rem;
+}
+
+.month-card__days {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.45rem;
+}
+
+.month-card__days span {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 2rem;
+  min-height: 2rem;
+  padding: 0 0.4rem;
+  border-radius: 999px;
+  background: rgba(255, 255, 255, 0.7);
+  color: var(--text-primary);
+  font-size: 0.75rem;
+  font-weight: 700;
+}

@@ -1,0 +1,16 @@
+<section class="unauthorized">
+  <article class="unauthorized__card">
+    <app-logo />
+    <span class="unauthorized__eyebrow">acceso restringido</span>
+    <h1>Esta app solo esta abierta para cuentas aprobadas manualmente.</h1>
+    <p>
+      @if (deniedEmail()) {
+        La cuenta <strong>{{ deniedEmail() }}</strong> no forma parte de la lista autorizada.
+      } @else {
+        Necesitas una cuenta permitida para entrar.
+      }
+    </p>
+
+    <a routerLink="/login" class="unauthorized__action">Volver al login</a>
+  </article>
+</section>

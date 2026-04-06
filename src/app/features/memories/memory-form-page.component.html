@@ -1,0 +1,148 @@
+<section class="memory-form">
+  <header class="memory-form__header">
+    <div>
+      <a class="memory-form__back" [routerLink]="editing() ? ['/archive'] : ['/archive']">Volver</a>
+      <span class="memory-form__eyebrow">
+        {{ appendMode() ? 'anadir archivos' : editing() ? 'editar' : 'nuevo recuerdo' }}
+      </span>
+      <h1>
+        {{ appendMode() ? 'Suma mas archivos al recuerdo' : editing() ? 'Refina el momento' : 'Guarda un nuevo recuerdo' }}
+      </h1>
+      <p>
+        Fecha o rango de fechas, lugar, texto y hasta 20 archivos dentro de un mismo recuerdo.
+      </p>
+      @if (appendMode()) {
+        <p class="memory-form__hint">
+          Has entrado desde una fecha que ya pertenece a un recuerdo. Los archivos nuevos se
+          anadiran a ese mismo evento.
+        </p>
+      }
+    </div>
+
+    @if (editing()) {
+      <button type="button" class="memory-form__delete" (click)="openDeleteDialog()">
+        Borrar recuerdo
+      </button>
+    }
+  </header>
+
+  @if (loading()) {
+    <section class="memory-form__loading">
+      <app-loading-indicator label="Cargando recuerdo..." />
+    </section>
+  } @else {
+    <form class="memory-form__grid" [formGroup]="form" (ngSubmit)="submit()">
+      <section class="memory-form__card">
+        <label class="memory-form__field">
+          <span>Titulo</span>
+          <input type="text" formControlName="title" placeholder="Nuestra escapada a..." />
+          @if (hasError('title')) {
+            <small>Escribe un titulo claro para identificar el recuerdo.</small>
+          }
+        </label>
+
+        <div class="memory-form__row">
+          <label class="memory-form__field">
+            <span>Desde</span>
+            <input type="date" formControlName="date" [attr.readonly]="appendMode() ? '' : null" />
+            @if (hasError('date')) {
+              <small>La fecha es obligatoria.</small>
+            } @else if (appendMode()) {
+              <small class="memory-form__helper">
+                El inicio del evento queda fijado porque estas ampliando un recuerdo existente.
+              </small>
+            }
+          </label>
+
+          <div class="memory-form__field memory-form__field--toggle">
+            <span>Duracion</span>
+            <div class="memory-form__toggle-group" role="group" aria-label="Duracion del evento">
+              <button
+                type="button"
+                class="memory-form__toggle-option"
+                [class.memory-form__toggle-option--active]="!isMultiDay()"
+                [attr.aria-pressed]="!isMultiDay()"
+                [disabled]="appendMode()"
+                (click)="updateMultiDayMode(false)"
+              >
+                Un dia
+              </button>
+              <button
+                type="button"
+                class="memory-form__toggle-option"
+                [class.memory-form__toggle-option--active]="isMultiDay()"
+                [attr.aria-pressed]="isMultiDay()"
+                [disabled]="appendMode()"
+                (click)="updateMultiDayMode(true)"
+              >
+                Varios dias
+              </button>
+            </div>
+            
+          </div>
+        </div>
+
+        @if (isMultiDay()) {
+          <label class="memory-form__field">
+            <span>Hasta</span>
+            <input type="date" formControlName="endDate" [attr.readonly]="appendMode() ? '' : null" />
+          </label>
+        }
+
+        <label class="memory-form__field">
+          <span>Lugar</span>
+          <input type="text" formControlName="location" placeholder="Madrid, Retiro..." />
+          @if (hasError('location')) {
+            <small>El lugar es demasiado largo.</small>
+          }
+        </label>
+
+        <label class="memory-form__field">
+          <span>Descripcion</span>
+          <textarea
+            rows="7"
+            formControlName="description"
+            placeholder="Cuenta lo que hizo especial este momento..."
+          ></textarea>
+          @if (hasError('description')) {
+            <small>La descripcion es obligatoria y debe ser breve.</small>
+          }
+        </label>
+      </section>
+
+      <section class="memory-form__card">
+        <app-photo-uploader
+          [photos]="draftPhotos()"
+          [disabled]="memoriesService.saving()"
+          (photosChange)="handlePhotosChange($event)"
+          (errorRaised)="handlePhotoError($event)"
+        />
+      </section>
+
+      <footer class="memory-form__actions">
+        <a class="memory-form__cancel" routerLink="/archive">Cancelar</a>
+        <button type="submit" class="memory-form__submit" [disabled]="memoriesService.saving()">
+          @if (memoriesService.saving()) {
+            <app-loading-indicator label="Guardando..." [compact]="true" />
+          } @else {
+              <span>
+              {{ appendMode() ? 'Anadir archivos' : editing() ? 'Guardar cambios' : 'Crear recuerdo' }}
+            </span>
+          }
+        </button>
+      </footer>
+    </form>
+  }
+
+  <app-confirm-dialog
+    [open]="deleteDialogOpen()"
+    title="Borrar recuerdo"
+    message="Se eliminara el recuerdo completo y todos sus archivos del storage privado. Esta accion no se puede deshacer."
+    confirmLabel="Borrar"
+    cancelLabel="Cancelar"
+    tone="danger"
+    [busy]="memoriesService.saving()"
+    (cancelled)="closeDeleteDialog()"
+    (confirmed)="deleteMemory()"
+  />
+</section>

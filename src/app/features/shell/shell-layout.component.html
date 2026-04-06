@@ -1,0 +1,22 @@
+<div class="shell">
+  <header class="shell__header">
+    <a class="shell__brand" routerLink="/archive" aria-label="Ir al archivo">
+      <app-logo />
+    </a>
+
+    <div class="shell__actions">
+      <div class="shell__identity">
+        <span>Sesión</span>
+        <strong>{{ currentEmail() }}</strong>
+      </div>
+
+      <button type="button" class="shell__signout" (click)="logout()">Salir</button>
+    </div>
+  </header>
+
+  <main class="shell__content">
+    <router-outlet />
+  </main>
+
+  
+</div>

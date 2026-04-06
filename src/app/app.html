@@ -1,0 +1,34 @@
+<router-outlet />
+<app-toast-stack />
+
+@if (appUpdate.updateAvailable()) {
+  <section class="app-update" role="presentation" aria-hidden="false">
+    <div class="app-update__backdrop"></div>
+    <article
+      class="app-update__dialog"
+      role="dialog"
+      aria-modal="true"
+      aria-labelledby="app-update-title"
+      aria-describedby="app-update-description"
+    >
+      <span class="app-update__eyebrow">nueva version disponible</span>
+      <h2 id="app-update-title">Actualizar ultima version</h2>
+      <p id="app-update-description">
+        Hay una version nueva de la app lista para instalar. Para seguir usando la version mas reciente, actualiza ahora.
+      </p>
+
+      <button
+        type="button"
+        class="app-update__button"
+        (click)="updateApp()"
+        [disabled]="appUpdate.applyingUpdate()"
+      >
+        @if (appUpdate.applyingUpdate()) {
+          <app-loading-indicator label="Actualizando..." [compact]="true" />
+        } @else {
+          <span>Actualizar ultima version</span>
+        }
+      </button>
+    </article>
+  </section>
+}

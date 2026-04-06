@@ -1,0 +1,41 @@
+<a
+  class="memory-card"
+  [routerLink]="['/memories', memory().id]"
+  [queryParams]="returnTo() ? { returnTo: returnTo() } : null"
+>
+  <div class="memory-card__media">
+    @if (memory().coverUrl) {
+      @if (isVideoMimeType(memory().coverMimeType)) {
+        <video
+          class="memory-card__video"
+          [src]="memory().coverUrl!"
+          autoplay
+          muted
+          loop
+          playsinline
+          preload="metadata"
+        ></video>
+      } @else {
+        <div
+          class="memory-card__media-image"
+          [style.background-image]="'url(' + memory().coverUrl + ')'"
+        ></div>
+      }
+    }
+
+    <span class="memory-card__badge">{{ formatMemoryDateRange(memory().date, memory().endDate) }}</span>
+    @if (isVideoMimeType(memory().coverMimeType)) {
+      <span class="memory-card__type">Video</span>
+    }
+  </div>
+
+  <div class="memory-card__body">
+    <h3>{{ memory().title }}</h3>
+    @if (memory().location) {
+      <p class="memory-card__location">{{ memory().location }}</p>
+    }
+    @if (memory().description) {
+      <p>{{ memory().description }}</p>
+    }
+  </div>
+</a>

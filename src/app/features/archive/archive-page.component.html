@@ -1,0 +1,216 @@
+<section class="archive">
+  <header class="archive__hero">
+    <div>
+      <span class="archive__eyebrow">archivo multimedia</span>
+      <h1>Recuerdos organizados por tiempo, no por ruido.</h1>
+      <p>
+        Navega por años y meses con una vista de calendario real. Cada mes se abre en una
+        pagina propia para recorrer sus recuerdos con calma.
+      </p>
+    </div>
+
+    <div class="archive__stats">
+      <article>
+        <strong>{{ totalMemories() }}</strong>
+        <span>recuerdos</span>
+      </article>
+      <article>
+        <strong>{{ totalMedia() }}</strong>
+        <span>archivos</span>
+      </article>
+      <a routerLink="/memories/new" class="archive__cta">Anadir recuerdo</a>
+    </div>
+  </header>
+
+  @if (loading() && !archive().length) {
+    <section class="archive__loading">
+      <app-loading-indicator label="Cargando el archivo..." />
+    </section>
+  } @else if (!archive().length) {
+    <app-empty-state
+      title="Todavia no hay recuerdos guardados"
+      description="Empieza con el primer recuerdo. Puedes adjuntar fotos, videos, fecha, lugar y descripcion."
+      actionLabel="Crear primer recuerdo"
+      actionLink="/memories/new"
+    />
+  } @else if (activeYear(); as year) {
+    <section class="archive__section">
+      <section class="archive__calendar-shell">
+        @if (backgroundMonths().length) {
+          <div class="archive__calendar-backdrop" aria-hidden="true">
+            @for (month of backgroundMonths(); track month.month) {
+              <span
+                class="archive__calendar-slide"
+                [class.archive__calendar-slide--active]="activeBackgroundMonth()?.month === month.month"
+              >
+                @if (isVideoMimeType(month.coverMimeType) && month.coverUrl) {
+                  <video
+                    class="archive__calendar-slide-video"
+                    [src]="month.coverUrl"
+                    autoplay
+                    muted
+                    loop
+                    playsinline
+                    preload="metadata"
+                  ></video>
+                } @else if (month.coverUrl) {
+                  <span
+                    class="archive__calendar-slide-image"
+                    [style.background-image]="'url(' + month.coverUrl + ')'"
+                  ></span>
+                }
+              </span>
+            }
+
+            <span class="archive__calendar-backdrop-wash"></span>
+
+            @if (activeBackgroundMonth(); as month) {
+              <span class="archive__calendar-backdrop-meta">
+                <small>archivo del año</small>
+                <strong>{{ month.label }} {{ year.year }}</strong>
+              </span>
+            }
+          </div>
+        }
+
+        <header class="archive__calendar-header">
+          <div class="archive__calendar-copy">
+            <span class="archive__eyebrow">vista anual</span>
+            <h2>{{ year.year }}</h2>
+            <p>
+              {{ year.totalCount }} recuerdo{{ year.totalCount === 1 ? '' : 's' }}
+              repartido{{ year.totalCount === 1 ? '' : 's' }} en
+              {{ year.months.length }} mes{{ year.months.length === 1 ? '' : 'es' }} con
+              contenido.
+            </p>
+
+            @if (yearViewMonthLink(); as monthLink) {
+              <div class="archive__view-switch" aria-label="Cambiar vista">
+                <span class="archive__view-pill archive__view-pill--active">Vista año</span>
+                <a class="archive__view-pill" [routerLink]="['/archive', year.year, monthLink]">
+                  Vista mes
+                </a>
+              </div>
+            }
+          </div>
+
+          <div class="archive__calendar-nav">
+            <div class="archive__year-stepper">
+              <button
+                type="button"
+                class="archive__year-step"
+                [disabled]="!canPickOlderYear()"
+                (click)="pickOlderYear()"
+                aria-label="Ver el año anterior"
+              >
+                <span aria-hidden="true">&#8592;</span>
+              </button>
+
+              <div class="archive__year-pills" aria-label="Seleccion de año">
+                @for (entry of archive(); track entry.year) {
+                  <button
+                    type="button"
+                    class="archive__year-pill"
+                    [class.archive__year-pill--active]="selectedYear() === entry.year"
+                    [attr.aria-pressed]="selectedYear() === entry.year"
+                    (click)="pickYear(entry.year)"
+                  >
+                    <strong>{{ entry.year }}</strong>
+                    <span>
+                      {{ entry.totalCount }} recuerdo{{ entry.totalCount === 1 ? '' : 's' }}
+                    </span>
+                  </button>
+                }
+              </div>
+
+              <button
+                type="button"
+                class="archive__year-step"
+                [disabled]="!canPickNewerYear()"
+                (click)="pickNewerYear()"
+                aria-label="Ver el año siguiente"
+              >
+                <span aria-hidden="true">&#8594;</span>
+              </button>
+            </div>
+          </div>
+        </header>
+
+        <div class="archive__calendar-grid">
+          @for (month of calendarMonths(); track month.month) {
+            <a
+              class="archive__calendar-month"
+              [class.archive__calendar-month--empty]="!month.hasMemories"
+              [routerLink]="['/archive', year.year, month.month]"
+              [attr.aria-label]="'Abrir ' + month.label + ' de ' + year.year"
+            >
+              @if (month.coverUrl) {
+                @if (isVideoMimeType(month.coverMimeType)) {
+                  <video
+                    class="archive__calendar-photo-video"
+                    [src]="month.coverUrl"
+                    autoplay
+                    muted
+                    loop
+                    playsinline
+                    preload="metadata"
+                  ></video>
+                } @else {
+                  <span
+                    class="archive__calendar-photo"
+                    [style.background-image]="'url(' + month.coverUrl + ')'"
+                  ></span>
+                }
+              }
+
+              <span class="archive__calendar-wash"></span>
+
+              <span class="archive__calendar-top">
+                <span class="archive__calendar-heading">
+                  <strong>{{ month.label }}</strong>
+                  <small>{{ month.count }} recuerdo{{ month.count === 1 ? '' : 's' }}</small>
+                </span>
+                <span class="archive__calendar-number">{{ month.numberLabel }}</span>
+              </span>
+
+              <span class="archive__calendar-weekdays">
+                @for (weekday of weekdayLabels; track weekday) {
+                  <span>{{ weekday }}</span>
+                }
+              </span>
+
+              <span class="archive__calendar-weeks">
+                @for (week of month.weeks; track $index) {
+                  <span class="archive__calendar-week">
+                    @for (cell of week; track $index) {
+                      @if (cell) {
+                        <span
+                          class="archive__calendar-day"
+                          [class.archive__calendar-day--filled]="cell.hasMemories"
+                          [class.archive__calendar-day--today]="cell.isToday"
+                        >
+                          <span>{{ cell.day }}</span>
+                        </span>
+                      } @else {
+                        <span class="archive__calendar-day archive__calendar-day--placeholder"></span>
+                      }
+                    }
+                  </span>
+                }
+              </span>
+
+              <span class="archive__calendar-footer">
+                <span>
+                  {{ month.activeDaysCount }}
+                  dia{{ month.activeDaysCount === 1 ? '' : 's' }}
+                  activo{{ month.activeDaysCount === 1 ? '' : 's' }}
+                </span>
+                <span class="archive__calendar-action">Ver mes</span>
+              </span>
+            </a>
+          }
+        </div>
+      </section>
+    </section>
+  }
+</section>

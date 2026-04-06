@@ -1,0 +1,25 @@
+<button
+  type="button"
+  class="month-card"
+  [class.month-card--selected]="selected()"
+  (click)="picked.emit(month().month)"
+>
+  @if (month().coverUrl) {
+    <span class="month-card__cover" [style.background-image]="'url(' + month().coverUrl + ')'"></span>
+  }
+
+  <span class="month-card__veil"></span>
+
+  <span class="month-card__content">
+    <span class="month-card__heading">
+      <strong>{{ month().label }}</strong>
+      <small>{{ month().count }} recuerdo{{ month().count === 1 ? '' : 's' }}</small>
+    </span>
+
+    <span class="month-card__days">
+      @for (day of month().days.slice(0, 8); track day.date) {
+        <span>{{ day.day }}</span>
+      }
+    </span>
+  </span>
+</button>

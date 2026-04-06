@@ -1,0 +1,65 @@
+<section class="login">
+  <div class="login__glow login__glow--one" aria-hidden="true"></div>
+  <div class="login__glow login__glow--two" aria-hidden="true"></div>
+
+  <article class="login__panel">
+    <header class="login__hero">
+      <app-logo />
+      <span class="login__eyebrow">acceso controlado</span>
+      <h1>Un archivo privado para fotos, videos y recuerdos.</h1>
+      <p>
+        Crea, edita y revisita momentos importantes con una navegación pensada para móvil y una
+        interfaz limpia, tranquila y fácil de adaptar.
+      </p>
+      <p class="login__note">Acceso limitado a las cuentas autorizadas manualmente.</p>
+    </header>
+
+    <form class="login__form" [formGroup]="form" (ngSubmit)="submit()">
+      <label class="login__field">
+        <span>Email</span>
+        <input type="email" formControlName="email" placeholder="tu@email.com" autocomplete="email" />
+        @if (hasError('email')) {
+          <small>Introduce un email valido.</small>
+        }
+      </label>
+
+      <label class="login__field">
+        <span>Password</span>
+        <input
+          type="password"
+          formControlName="password"
+          placeholder="••••••••"
+          autocomplete="current-password"
+        />
+        @if (hasError('password')) {
+          <small>La contraseña debe tener al menos 6 caracteres.</small>
+        }
+      </label>
+
+      <div class="login__support">
+        <button
+          type="button"
+          class="login__link"
+          (click)="sendPasswordReset()"
+          [disabled]="submitting() || sendingResetLink()"
+        >
+          ¿Has olvidado la contraseña?
+        </button>
+
+        @if (sendingResetLink()) {
+          <app-loading-indicator label="Enviando enlace..." [compact]="true" />
+        } @else {
+          <small>Usaremos el email escrito para mandarte el enlace de recuperación.</small>
+        }
+      </div>
+
+      <button type="submit" class="login__submit" [disabled]="submitting() || sendingResetLink()">
+        @if (submitting()) {
+          <app-loading-indicator label="Entrando..." [compact]="true" />
+        } @else {
+          <span>Entrar</span>
+        }
+      </button>
+    </form>
+  </article>
+</section>

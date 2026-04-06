@@ -1,0 +1,241 @@
+<section class="memory-detail">
+  @if (loading()) {
+    <section class="memory-detail__loading">
+      <app-loading-indicator label="Abriendo recuerdo..." />
+    </section>
+  } @else if (memory(); as memory) {
+    <article
+      class="memory-detail__hero"
+      [class.memory-detail__hero--dragging]="dragActive()"
+      [class.memory-detail__hero--settling]="!!dragSettleAction()"
+      [class.memory-detail__hero--drag-next]="dragDirection() === 'next'"
+      [class.memory-detail__hero--drag-previous]="dragDirection() === 'previous'"
+      [class.memory-detail__hero--settle-commit]="dragSettleAction() === 'commit'"
+      [class.memory-detail__hero--settle-cancel]="dragSettleAction() === 'cancel'"
+      [style.--memory-detail-drag-offset.px]="dragOffsetX()"
+      (pointerdown)="onHeroPointerDown($event)"
+      (pointermove)="onHeroPointerMove($event)"
+      (pointerup)="onHeroPointerUp($event)"
+      (pointercancel)="onHeroPointerCancel($event)"
+    >
+      <div class="memory-detail__media">
+        @for (photo of visiblePhotos(); track photo.id) {
+          <div
+            class="memory-detail__media-item"
+            [class.memory-detail__media-item--drag-current]="isDragCurrentPhoto(photo)"
+            [class.memory-detail__media-item--drag-adjacent]="isDragAdjacentPhoto(photo)"
+            [attr.aria-hidden]="isDragAdjacentPhoto(photo) ? 'true' : null"
+          >
+            @if (isVideoMimeType(photo.mimeType)) {
+              <video
+                class="memory-detail__media-video"
+                [src]="photo.signedUrl"
+                autoplay
+                muted
+                loop
+                playsinline
+                preload="auto"
+              ></video>
+            } @else {
+              <div
+                class="memory-detail__media-image"
+                [style.background-image]="'url(' + photo.signedUrl + ')'"
+              ></div>
+            }
+            <div class="memory-detail__media-wash"></div>
+          </div>
+        }
+      </div>
+
+      <button
+        type="button"
+        class="memory-detail__back memory-detail__hero-back memory-detail__control-chip memory-detail__control-chip--with-icon"
+        (click)="goBack()"
+        aria-label="Volver"
+        title="Volver"
+      >
+        <i class="ph ph-arrow-left" aria-hidden="true"></i>
+        <span>Volver</span>
+      </button>
+
+      <div class="memory-detail__overlay">
+        <div class="memory-detail__hero-copy">
+          <h1>{{ memory.title }}</h1>
+          <button type="button" class="memory-detail__note-trigger" (click)="openDetailsDialog()">
+            Ver mas
+          </button>
+        </div>
+      </div>
+
+      @if (memory.photos.length > 1) {
+        <button
+          type="button"
+          class="memory-detail__hero-nav memory-detail__hero-nav--left"
+          (click)="previousPhoto()"
+          aria-label="Foto anterior"
+          title="Foto anterior"
+        >
+          <i class="ph ph-caret-left" aria-hidden="true"></i>
+        </button>
+        <button
+          type="button"
+          class="memory-detail__hero-nav memory-detail__hero-nav--right"
+          (click)="nextPhoto()"
+          aria-label="Foto siguiente"
+          title="Foto siguiente"
+        >
+          <i class="ph ph-caret-right" aria-hidden="true"></i>
+        </button>
+      }
+    </article>
+
+    <section class="memory-detail__controls" aria-label="Controles del recuerdo">
+      <div class="memory-detail__topbar">
+        <div class="memory-detail__actions memory-detail__actions--events">
+          @if (previousMemory(); as previousMemory) {
+            <a
+              class="memory-detail__control-chip memory-detail__control-chip--with-icon"
+              [routerLink]="['/memories', previousMemory.id]"
+              [queryParams]="detailQueryParams()"
+              aria-label="Ir al evento anterior"
+              title="Evento anterior"
+            >
+              <i class="ph ph-caret-left" aria-hidden="true"></i>
+              <span>Evento anterior</span>
+            </a>
+          } @else {
+            <span class="memory-detail__control-chip memory-detail__control-chip--disabled">
+              Evento anterior
+            </span>
+          }
+
+          @if (nextMemory(); as nextMemory) {
+            <a
+              class="memory-detail__control-chip memory-detail__control-chip--with-icon memory-detail__control-chip--with-icon-right"
+              [routerLink]="['/memories', nextMemory.id]"
+              [queryParams]="detailQueryParams()"
+              aria-label="Ir al evento siguiente"
+              title="Evento siguiente"
+            >
+              <span>Evento siguiente</span>
+              <i class="ph ph-caret-right" aria-hidden="true"></i>
+            </a>
+          } @else {
+            <span class="memory-detail__control-chip memory-detail__control-chip--disabled">
+              Evento siguiente
+            </span>
+          }
+        </div>
+
+        <div class="memory-detail__actions memory-detail__actions--tools">
+          @if (currentPhoto()) {
+            <a
+              class="memory-detail__action memory-detail__control-chip memory-detail__control-chip--icon"
+              [routerLink]="['/photos', memory.id, currentPhoto()!.id]"
+              [queryParams]="detailQueryParams()"
+              aria-label="Pantalla completa"
+              title="Pantalla completa"
+            >
+              <i class="ph ph-arrows-out-simple" aria-hidden="true"></i>
+            </a>
+          }
+          <a
+            class="memory-detail__action memory-detail__control-chip memory-detail__control-chip--icon"
+            [routerLink]="['/memories', memory.id, 'edit']"
+            aria-label="Editar"
+            title="Editar"
+          >
+            <i class="ph ph-pencil-simple" aria-hidden="true"></i>
+          </a>
+          <button
+            type="button"
+            class="memory-detail__action memory-detail__action--danger memory-detail__control-chip memory-detail__control-chip--icon"
+            (click)="openDeleteDialog()"
+            aria-label="Borrar"
+            title="Borrar"
+          >
+            <i class="ph ph-trash-simple" aria-hidden="true"></i>
+          </button>
+        </div>
+      </div>
+
+    </section>
+
+    @if (memory.photos.length > 1) {
+      <section class="memory-detail__strip" aria-label="Galeria del recuerdo">
+        @for (photo of memory.photos; track photo.id; let index = $index) {
+          <button
+            type="button"
+            class="memory-detail__thumb"
+            [class.memory-detail__thumb--active]="index === currentPhotoIndex()"
+            (click)="selectPhoto(index)"
+            [attr.aria-label]="'Abrir archivo ' + (index + 1)"
+          >
+            @if (isVideoMimeType(photo.mimeType) && photo.signedUrl) {
+              <video
+                class="memory-detail__thumb-media"
+                [src]="photo.signedUrl"
+                muted
+                playsinline
+                preload="metadata"
+              ></video>
+              <span class="memory-detail__thumb-badge">Video</span>
+            } @else if (photo.signedUrl) {
+              <span
+                class="memory-detail__thumb-media"
+                [style.background-image]="'url(' + photo.signedUrl + ')'"
+              ></span>
+            }
+          </button>
+        }
+      </section>
+    }
+
+    @if (detailsDialogOpen()) {
+      <div class="memory-detail__note-backdrop" (click)="closeDetailsDialog()" aria-hidden="true"></div>
+
+      <section
+        class="memory-detail__note-dialog"
+        role="dialog"
+        aria-modal="true"
+        [attr.aria-labelledby]="'memory-detail-note-title'"
+      >
+        <button type="button" class="memory-detail__note-close" (click)="closeDetailsDialog()">
+          Cerrar
+        </button>
+
+        <article class="memory-detail__note-paper">
+          <div class="memory-detail__note-rings" aria-hidden="true"></div>
+          <span class="memory-detail__eyebrow memory-detail__note-eyebrow">cuaderno del recuerdo</span>
+          <h2 id="memory-detail-note-title">{{ memory.title }}</h2>
+
+          <div class="memory-detail__note-meta">
+            <span>{{ memory.photos.length }} archivo{{ memory.photos.length === 1 ? '' : 's' }}</span>
+            <span>{{ formatMemoryDateRange(memory.date, memory.endDate) }}</span>
+            @if (memory.location) {
+              <span>{{ memory.location }}</span>
+            }
+          </div>
+
+          @if (memory.description) {
+            <p>{{ memory.description }}</p>
+          } @else {
+            <p>Este recuerdo no tiene descripcion escrita, pero ya se queda guardado dentro del archivo.</p>
+          }
+        </article>
+      </section>
+    }
+  }
+
+  <app-confirm-dialog
+    [open]="deleteDialogOpen()"
+    title="Borrar recuerdo"
+    message="Se eliminara este recuerdo completo y sus archivos privados del bucket."
+    confirmLabel="Borrar"
+    cancelLabel="Cancelar"
+    tone="danger"
+    [busy]="memoriesService.saving()"
+    (cancelled)="closeDeleteDialog()"
+    (confirmed)="deleteMemory()"
+  />
+</section>

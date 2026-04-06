@@ -1,0 +1,198 @@
+<section class="archive-month">
+  @if (loading() && !archive().length) {
+    <section class="archive-month__loading">
+      <app-loading-indicator label="Abriendo el mes..." />
+    </section>
+  } @else if (!archive().length) {
+    <app-empty-state
+      title="Todavia no hay recuerdos guardados"
+      description="Cuando anadais recuerdos, cada mes tendra aqui su propia vista ordenada."
+      actionLabel="Crear primer recuerdo"
+      actionLink="/memories/new"
+    />
+  } @else if (currentMonth(); as month) {
+    <section class="archive-month__shell">
+      <article class="archive-month__hero">
+        <div class="archive-month__media">
+          @if (coverUrl()) {
+            @if (isVideoMimeType(coverMimeType())) {
+              <video
+                class="archive-month__media-video"
+                [src]="coverUrl()!"
+                autoplay
+                muted
+                loop
+                playsinline
+                preload="metadata"
+              ></video>
+            } @else {
+              <div
+                class="archive-month__media-image"
+                [style.background-image]="'url(' + coverUrl() + ')'"
+              ></div>
+            }
+          }
+          <div class="archive-month__media-wash"></div>
+        </div>
+
+        <div class="archive-month__overlay">
+          <div class="archive-month__hero-copy">
+            <h1>{{ month.label }} {{ month.year }}</h1>
+          </div>
+        </div>
+      </article>
+
+      <section class="archive-month__controls" aria-label="Controles del mes">
+        <div class="archive-month__topbar">
+          <div class="archive-month__view-switch" aria-label="Cambiar vista">
+            <a class="archive-month__view-pill" routerLink="/archive">Vista año</a>
+            <span class="archive-month__view-pill archive-month__view-pill--active">
+              Vista mes
+            </span>
+          </div>
+
+          <div class="archive-month__nav">
+            @if (previousMonth(); as previous) {
+              <a
+                class="archive-month__nav-link"
+                [routerLink]="['/archive', previous.year, previous.month]"
+              >
+                &#8592; Mes anterior
+              </a>
+            } @else {
+              <span class="archive-month__nav-link archive-month__nav-link--disabled">
+                &#8592; Mes anterior
+              </span>
+            }
+
+            @if (nextMonth(); as next) {
+              <a class="archive-month__nav-link" [routerLink]="['/archive', next.year, next.month]">
+                Mes siguiente &#8594;
+              </a>
+            } @else {
+              <span class="archive-month__nav-link archive-month__nav-link--disabled">
+                Mes siguiente &#8594;
+              </span>
+            }
+          </div>
+        </div>
+      </section>
+
+      @if (calendarMonth(); as calendarMonth) {
+        <section class="archive-month__calendar-panel">
+          <header class="archive-month__calendar-header">
+            <div>
+              <span class="archive-month__eyebrow">calendario del mes</span>
+              <h2>{{ calendarMonth.label }} {{ month.year }}</h2>
+            </div>
+            <span class="archive-month__calendar-badge">{{ calendarMonth.numberLabel }}</span>
+          </header>
+
+          <div class="archive-month__calendar">
+            <div class="archive-month__calendar-weekdays">
+              @for (weekday of weekdayLabels; track weekday) {
+                <span>{{ weekday }}</span>
+              }
+            </div>
+
+            <div class="archive-month__calendar-weeks">
+              @for (week of calendarMonth.weeks; track $index) {
+                <div class="archive-month__calendar-week">
+                  @for (cell of week; track $index) {
+                    @if (cell) {
+                      @if (cell.hasMemories) {
+                        @if (cell.singleMemoryId) {
+                          <a
+                            class="archive-month__calendar-day archive-month__calendar-day--link"
+                            [class.archive-month__calendar-day--filled]="cell.hasMemories"
+                            [class.archive-month__calendar-day--today]="cell.isToday"
+                            [routerLink]="['/memories', cell.singleMemoryId]"
+                            [queryParams]="{ returnTo: '/archive/' + month.year + '/' + month.month }"
+                            [attr.aria-label]="'Abrir el recuerdo del ' + formatDayLabel(cell.date)"
+                          >
+                            <span>{{ cell.day }}</span>
+                          </a>
+                        } @else {
+                          <a
+                            class="archive-month__calendar-day archive-month__calendar-day--link"
+                            [class.archive-month__calendar-day--filled]="cell.hasMemories"
+                            [class.archive-month__calendar-day--today]="cell.isToday"
+                            [routerLink]="[]"
+                            [fragment]="daySectionId(cell.date)"
+                            [attr.aria-label]="'Ir al detalle del ' + formatDayLabel(cell.date)"
+                          >
+                            <span>{{ cell.day }}</span>
+                          </a>
+                        }
+                      } @else {
+                        <div
+                          class="archive-month__calendar-day"
+                          [class.archive-month__calendar-day--today]="cell.isToday"
+                        >
+                          <span>{{ cell.day }}</span>
+                        </div>
+                      }
+                    } @else {
+                      <div class="archive-month__calendar-day archive-month__calendar-day--placeholder"></div>
+                    }
+                  }
+                </div>
+              }
+            </div>
+          </div>
+        </section>
+      }
+
+      @if (orderedDays().length) {
+        <section class="archive-month__days">
+          @for (day of orderedDays(); track day.date) {
+            <section class="archive-month__day" [id]="daySectionId(day.date)">
+              <header class="archive-month__day-header">
+                <div class="archive-month__day-copy">
+                  <span>{{ day.day.toString().padStart(2, '0') }}</span>
+                  <div>
+                    <strong>{{ formatDayLabel(day.date) }}</strong>
+                    <small>
+                      {{ day.memories.length }} recuerdo{{ day.memories.length === 1 ? '' : 's' }}
+                    </small>
+                  </div>
+                </div>
+
+                <a
+                  class="archive-month__day-action"
+                  [routerLink]="['/memories/new']"
+                  [queryParams]="{ date: day.date }"
+                >
+                  Nuevo
+                </a>
+              </header>
+
+              <div class="archive-month__day-grid">
+                @for (memory of day.memories; track memory.id) {
+                  <app-memory-summary-card
+                    [memory]="memory"
+                    [returnTo]="'/archive/' + month.year + '/' + month.month"
+                  />
+                }
+              </div>
+            </section>
+          }
+        </section>
+      } @else {
+        <section class="archive-month__empty">
+          <strong>{{ month.label }} sigue en blanco</strong>
+          <p>
+            Puedes crear un recuerdo nuevo para este mes o volver al calendario para revisar otro.
+          </p>
+          <div class="archive-month__empty-actions">
+            <a class="archive-month__empty-link" routerLink="/memories/new">Anadir recuerdo</a>
+            <a class="archive-month__empty-link archive-month__empty-link--ghost" routerLink="/archive">
+              Volver al archivo
+            </a>
+          </div>
+        </section>
+      }
+
+    </section>
+  }
+</section>
